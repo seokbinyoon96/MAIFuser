@@ -1,4 +1,4 @@
-# MAIFuser
+# MAIFuser: Diffusion-Based Stochastic Multi-Agent Flight Trajectory Prediction with Safety Guidance
 
 Multi-aircraft trajectory prediction with conditional flow matching and separation guidance.
 MAIFuser generates joint future scenes for all aircraft in the airspace. During sampling, a

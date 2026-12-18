@@ -5,10 +5,10 @@
     physical = to_physical(samples, SamplingConfig())                # deg, deg, ft
     medoid, index = scene_medoid(physical)                           # [B,N,S,3]
 
-Sampling integrates dz/dt = (x_hat - z) / max(1 - t, eps) from t=0 (noise scaled by the temperature)
+Sampling integrates dz/dt = (x_hat - z) / max(1 - t, eps) from t=0 (standard Gaussian noise)
 to t=1 with Euler steps. With guidance, each step first moves the noisy state down the gradient of
 the separation energy of the predicted clean scene. The representative is the scene medoid: the one
-generated scene (never a mix of samples) closest to the other samples, with altitude weighted.
+generated scene (never a mix of samples) with the smallest summed distance to the other samples.
 """
 
 import torch
@@ -33,8 +33,8 @@ def sample(model: MAIFuser, history: Tensor, runway_ids: Tensor | None = None,
     """history [B,N,T,F] normalized, runway_ids [B,N] -> samples [M,B,N,S,F] normalized absolute positions."""
     mc = model.config
     b, n = history.shape[:2]
-    noise = cfg.temperature * torch.randn((cfg.num_samples, b, n, mc.future_len, mc.num_features),
-                                          device=history.device, dtype=history.dtype, generator=generator)
+    noise = torch.randn((cfg.num_samples, b, n, mc.future_len, mc.num_features),
+                        device=history.device, dtype=history.dtype, generator=generator)
     dt = 1.0 / cfg.steps
     out = []
     for chunk in noise.split(cfg.sample_chunk_size):
@@ -56,16 +56,16 @@ def sample(model: MAIFuser, history: Tensor, runway_ids: Tensor | None = None,
     return torch.cat(out)
 
 
-def scene_medoid(samples: Tensor, altitude_weight: float = 4.0) -> tuple[Tensor, Tensor]:
+def scene_medoid(samples: Tensor) -> tuple[Tensor, Tensor]:
     """samples [M,B,N,S,3] physical -> (medoid [B,N,S,3], index [B]).
 
-    Distance between two scenes: Frobenius norm over aircraft, steps and coordinates, with the horizontal
-    position as sea-level Earth-centred xyz (m) and the altitude (m) multiplied by altitude_weight.
+    Distance between two scenes: Frobenius norm over aircraft, steps and coordinates of the
+    Earth-centred xyz positions (m, spherical Earth, altitude added to the radius).
     """
     x = samples.double()
     lat, lon = x[..., 0].deg2rad(), x[..., 1].deg2rad()
-    xyz = EARTH_RADIUS_M * torch.stack((lat.cos() * lon.cos(), lat.cos() * lon.sin(), lat.sin()), -1)
-    metric = torch.cat((xyz, x[..., 2:] * METERS_PER_FOOT * altitude_weight), -1)
-    score = torch.stack([(metric - metric[j]).flatten(2).norm(dim=-1) for j in range(len(metric))], 1).sum(1)  # [M,B]
+    radius = EARTH_RADIUS_M + x[..., 2] * METERS_PER_FOOT
+    xyz = radius[..., None] * torch.stack((lat.cos() * lon.cos(), lat.cos() * lon.sin(), lat.sin()), -1)
+    score = torch.stack([(xyz - xyz[j]).flatten(2).norm(dim=-1) for j in range(len(xyz))], 1).sum(1)   # [M,B]
     index = score.argmin(0)
     return samples[index, torch.arange(samples.size(1), device=samples.device)], index

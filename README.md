@@ -8,13 +8,13 @@ separation-energy guidance step steers the scenes away from losses of separation
 
 | File | Contents |
 |---|---|
-| `config.py` | Model, training and sampling settings (defaults are the settings used in the paper) |
+| `config.py` | Model, training and sampling settings |
 | `embedding.py` | Scene tokenizer (agent + observed + noisy-future variate tokens), time and runway embeddings |
 | `block.py` | MAIFuser block: multivariate attention (MMA) → agent attention (AA) → FFN, AdaLN-Zero; final MMA block |
 | `model.py` | The MAIFuser network, target representation (displacement from the last observation), checkpoints |
 | `train.py` | Conditional flow-matching loss (x-prediction, velocity loss) and the training loop (EMA, LR schedule) |
 | `guidance.py` | Separation energy (3 NM / 1000 ft) and the guidance step on the noisy state |
-| `generate.py` | Euler ODE sampling with temperature and guidance; altitude-weighted scene medoid |
+| `generate.py` | Euler ODE sampling with separation guidance; scene medoid |
 
 ## Usage
 

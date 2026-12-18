@@ -72,7 +72,6 @@ class TrainConfig:
 class SamplingConfig:
     num_samples: int = 20                 # M joint scene samples
     steps: int = 20                       # Euler steps K
-    temperature: float = 0.6              # scale of the initial Gaussian noise
     sampler_eps: float = 1e-3             # floor on (1 - t) in the ODE velocity
     sample_chunk_size: int = 4            # samples integrated together (memory)
     # Separation guidance (strength 0 disables it)
@@ -81,8 +80,6 @@ class SamplingConfig:
     horizontal_min_nm: float = 3.0
     vertical_min_ft: float = 1000.0
     parallel_exclusion_nm: float = 10.0
-    # Representative scene: medoid over the M samples, altitude weighted
-    altitude_weight: float = 4.0
     # Position normalization (training split): physical = normalized * std + mean, in (deg, deg, ft)
     position_mean: tuple = (40.58632054840919, -73.63174657853723, 6790.567925595679)
     position_std: tuple = (0.2471525797004901, 0.28647917171502907, 5233.804373569996)

@@ -6,9 +6,7 @@ from dataclasses import dataclass
 # Destination runways at JFK. ID 0 is "unknown" and has a zero embedding.
 RUNWAYS = ("UNKNOWN", "22L", "22R", "31L", "31R")
 RUNWAY_TO_ID = {name: i for i, name in enumerate(RUNWAYS)}
-# Parallel runway pairs (IDs). Pairs on parallel approaches are exempt from separation inside the exclusion radius.
-PARALLEL_RUNWAYS = {(1, 2), (2, 1), (3, 4), (4, 3)}
-JFK_LAT_LON = (40.63992778, -73.77869167)
+JFK_LATITUDE = 40.63992778   # reference latitude of the local tangent plane used by the separation energy
 
 
 @dataclass(frozen=True)
@@ -79,7 +77,6 @@ class SamplingConfig:
     guidance_start: float = 0.3           # strength ramps linearly from 0 at this time to full strength at t = 1
     horizontal_min_nm: float = 3.0
     vertical_min_ft: float = 1000.0
-    parallel_exclusion_nm: float = 10.0
     # Position normalization (training split): physical = normalized * std + mean, in (deg, deg, ft)
     position_mean: tuple = (40.58632054840919, -73.63174657853723, 6790.567925595679)
     position_std: tuple = (0.2471525797004901, 0.28647917171502907, 5233.804373569996)

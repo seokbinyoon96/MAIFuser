@@ -15,7 +15,7 @@ import torch
 from torch import Tensor
 
 from config import SamplingConfig
-from guidance import guide, parallel_pairs
+from guidance import guide
 from model import MAIFuser, decode_future
 
 EARTH_RADIUS_M = 6371008.8
@@ -41,7 +41,6 @@ def sample(model: MAIFuser, history: Tensor, runway_ids: Tensor | None = None,
         k = chunk.size(0)
         cond = history.repeat(k, 1, 1, 1)                     # [k*B,N,T,F], sample-major
         ids = None if runway_ids is None else runway_ids.repeat(k, 1)
-        parallel = None if ids is None else parallel_pairs(ids)
         z = chunk.reshape(k * b, n, mc.future_len, mc.num_features)
         for step in range(cfg.steps):
             time = step * dt
@@ -49,7 +48,7 @@ def sample(model: MAIFuser, history: Tensor, runway_ids: Tensor | None = None,
             strength = cfg.guidance_at(time)
             if strength > 0 and n > 1:
                 clean = lambda s: to_physical(decode_future(cond, model(cond, s, t, ids), mc).double(), cfg)
-                z = guide(z, clean, cfg, strength, parallel)
+                z = guide(z, clean, cfg, strength)
             x_hat = model(cond, z, t, ids)
             z = z + dt * (x_hat - z) / (1 - t.view(-1, 1, 1, 1)).clamp_min(cfg.sampler_eps)
         out.append(decode_future(cond, z, mc).reshape(k, b, n, mc.future_len, mc.num_features))

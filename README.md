@@ -57,12 +57,16 @@ train(model, train_loader, val_loader, TrainConfig(), out_dir="runs/maifuser")
 
 ## Files
 
-| File | Contents |
-|---|---|
-| `config.py` | Model, training and sampling settings |
-| `embedding.py` | Scene tokenizer (agent + observed + noisy-future variate tokens), time and runway embeddings |
-| `block.py` | MAIFuser block: multivariate attention (MMA) → agent attention (AA) → FFN, AdaLN-Zero; final MMA block |
-| `model.py` | The MAIFuser network, target representation (displacement from the last observation), checkpoints |
-| `train.py` | Conditional flow-matching loss (x-prediction, velocity loss) and the training loop (EMA, LR schedule) |
-| `guidance.py` | Separation energy (3 NM / 1000 ft) and the guidance step on the noisy state |
-| `generate.py` | Euler ODE sampling with separation guidance; scene medoid |
+```text
+config.py      Model, training, and sampling settings
+embedding.py   Scene tokenization and time and runway embeddings
+block.py       Multivariate and agent attention blocks
+model.py       MAIFuser architecture and checkpoint loading
+train.py       Conditional flow matching and training loop
+guidance.py    Separation energy and safety guidance
+generate.py    Euler ODE sampling and scene medoid selection
+```
+
+## License
+
+MAIFuser is released under the MIT License. [See further details](LICENSE).
